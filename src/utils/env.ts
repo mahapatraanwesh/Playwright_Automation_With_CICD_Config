@@ -3,4 +3,5 @@ export const env = {
   capitalsUrl:
     process.env.CAPITALS_URL ||
     'https://www.countries-ofthe-world.com/capitals-of-the-world.html',
+  saucedemoUrl: process.env.SAUCEDEMO_URL || 'https://www.saucedemo.com/',
 };

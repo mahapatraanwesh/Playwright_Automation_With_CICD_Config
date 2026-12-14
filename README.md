@@ -6,13 +6,37 @@ GitHub Actions CI, and a daily scheduled run that emails the result.
 ## Structure
 ```
 .github/workflows/playwright.yml   CI/CD + daily schedule + email
-src/pages/        Page objects (BasePage, CapitalsPage, PlaywrightHomePage)
-src/fixtures/     Custom fixtures injecting page objects
-src/utils/        Env/config helpers
-tests/            Spec files
-scripts/          Email summary generator
+src/
+  pages/
+    BasePage.ts                    shared base class
+    capitals/                      page objects for countries-ofthe-world.com
+    playwright-site/               page objects for playwright.dev
+    saucedemo/                     LoginPage, InventoryPage, CartPage, CheckoutPage
+  data/                            test data per site (saucedemo.data.ts)
+  fixtures/test-fixtures.ts        registers every page object as a fixture
+  utils/                           env.ts (URLs), pdf.ts (save + read PDFs)
+tests/
+  capitals/                        specs for the capitals site
+  playwright-site/                 specs for playwright.dev
+  saucedemo/                       specs for saucedemo.com
+scripts/generate-summary.mjs       builds the email body
 playwright.config.ts
 ```
+
+### Adding scenarios for a site (e.g. SauceDemo)
+1. Page object: add or extend a class in `src/pages/saucedemo/`.
+2. Register it as a fixture in `src/fixtures/test-fixtures.ts` (only for a new class).
+3. Test data: add values to `src/data/saucedemo.data.ts`.
+4. Spec: create `tests/saucedemo/<scenario>.spec.ts` and import
+   `test, expect` from `../../src/fixtures/test-fixtures`.
+5. Nothing else. CI runs `npx playwright test`, so new specs are picked up automatically.
+
+New website? Create a folder with the same name under `src/pages`, `tests` (and `src/data` if needed),
+and add its URL to `src/utils/env.ts`.
+
+### PDF notes
+`page.pdf()` only works in headless **Chromium**, so the SauceDemo PDF test is skipped on Firefox/WebKit.
+Generated PDFs are attached to the HTML report and stored under `test-results/`.
 
 ## Run locally
 ```bash
@@ -22,11 +46,10 @@ cp .env.example .env
 npm test                 # all tests, all browsers
 npm run test:smoke       # only @smoke
 npm run test:chromium
+npm run test:saucedemo    # SauceDemo flow (Chromium)
+npm run test:capitals
 npm run report           # open HTML report
 ```
-
-The capitals selector tests use a local HTML fixture, so they don't depend on
-the availability of the external capitals website.
 
 ## Push to GitHub
 ```bash
@@ -34,7 +57,7 @@ git init
 git add .
 git commit -m "Initial Playwright TS framework"
 git branch -M main
-git remote add origin https://github.com/mahapatraanwesh/Playwright_Automation_With_CICD_Config.git
+git remote add origin https://github.com/<your-user>/<your-repo>.git
 git push -u origin main
 ```
 
@@ -46,9 +69,6 @@ git push -u origin main
    - `MAIL_PASSWORD` = the 16-character app password
    - `MAIL_TO` = recipient(s), comma-separated
 4. (Optional) Repo variable `BASE_URL` to override the target site.
-
-If email delivery reports `535-5.7.8`, replace `MAIL_PASSWORD` with a valid Gmail
-App Password. Email delivery errors are visible in Actions but do not fail the test job.
 
 ## Schedule
 `cron: '30 3 * * *'` = 03:30 UTC = 09:00 AM IST daily. Edit in the workflow file.
