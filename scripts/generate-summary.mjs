@@ -51,7 +51,7 @@ const html = `
     <tr><td>Skipped</td><td><b>${skipped}</b></td></tr>
   </table>
   ${failures.length ? `<h3>Failed tests</h3><ul>${failures.map(f => `<li>${f}</li>`).join('')}</ul>` : ''}
-  <p><a href="${runUrl}">Open the GitHub Actions run</a> (full HTML report attached as a zip).</p>
+  <p><a href="${runUrl}">Open the GitHub Actions run</a> for the full HTML report and downloadable artifacts.</p>
 </div>`;
 
 fs.writeFileSync('summary.html', html);

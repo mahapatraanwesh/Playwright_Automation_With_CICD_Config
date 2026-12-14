@@ -51,11 +51,6 @@ jobs:
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.ref_name }}
 
-      - name: Zip HTML report
-        if: always()
-        run: |
-          [ -d playwright-report ] && zip -rq playwright-report.zip playwright-report || echo "no report"
-
       - name: Upload report artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -68,6 +63,7 @@ jobs:
 
       - name: Send email report
         if: always()
+        continue-on-error: true
         uses: dawidd6/action-send-mail@v3
         with:
           server_address: smtp.gmail.com
@@ -79,9 +75,8 @@ jobs:
           to: ${{ secrets.MAIL_TO }}
           from: Playwright CI <${{ secrets.MAIL_USERNAME }}>
           html_body: file://summary.html
-          attachments: playwright-report.zip
           ignore_cert: true
 
       - name: Fail job if tests failed
-        if: steps.tests.outcome == 'failure'
+        if: always() && steps.tests.outcome == 'failure'
         run: exit 1

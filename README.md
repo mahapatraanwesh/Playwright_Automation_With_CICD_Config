@@ -70,6 +70,9 @@ git push -u origin main
    - `MAIL_TO` = recipient(s), comma-separated
 4. (Optional) Repo variable `BASE_URL` to override the target site.
 
+The email includes a link to the Actions run; download the full HTML report and
+test results from the run's `playwright-report` artifact.
+
 ## Schedule
 `cron: '30 3 * * *'` = 03:30 UTC = 09:00 AM IST daily. Edit in the workflow file.
 GitHub cron uses UTC and may start a few minutes late. Scheduled workflows only
