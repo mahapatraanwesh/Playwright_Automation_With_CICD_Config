@@ -25,13 +25,16 @@ npm run test:chromium
 npm run report           # open HTML report
 ```
 
+The capitals selector tests use a local HTML fixture, so they don't depend on
+the availability of the external capitals website.
+
 ## Push to GitHub
 ```bash
 git init
 git add .
 git commit -m "Initial Playwright TS framework"
 git branch -M main
-git remote add origin https://github.com/<your-user>/<your-repo>.git
+git remote add origin https://github.com/mahapatraanwesh/Playwright_Automation_With_CICD_Config.git
 git push -u origin main
 ```
 
@@ -43,6 +46,9 @@ git push -u origin main
    - `MAIL_PASSWORD` = the 16-character app password
    - `MAIL_TO` = recipient(s), comma-separated
 4. (Optional) Repo variable `BASE_URL` to override the target site.
+
+If email delivery reports `535-5.7.8`, replace `MAIL_PASSWORD` with a valid Gmail
+App Password. Email delivery errors are visible in Actions but do not fail the test job.
 
 ## Schedule
 `cron: '30 3 * * *'` = 03:30 UTC = 09:00 AM IST daily. Edit in the workflow file.
